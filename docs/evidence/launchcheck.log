@@ -1,0 +1,22 @@
+12-20 00:59:28.571 18019 18150 I System.out: [菜鸟云验证调试器]【JS接口】log 方法被调用
+12-20 00:59:28.571 18019 18150 I System.out: [菜鸟云验证调试器]卡密验证结果：success=true, statusCode=200
+12-20 00:59:28.574 18019 18150 I System.out: [菜鸟云验证调试器]【JS接口】writeSP 方法被调用 写入配置：kami:XYZ999
+12-20 00:59:28.575 18019 18150 I System.out: [菜鸟云验证调试器]【JS接口】writeSP 方法被调用 写入配置：kamiAutoVerify:0
+12-20 00:59:29.377 18019 18150 I System.out: [菜鸟云验证调试器]【JS接口】close 方法被调用
+12-20 00:59:29.377 18019 18150 I System.out: 关闭弹窗Html32487
+12-20 00:59:29.478 18019 18019 I System.out: [LaunchCheck] 开始检测是否可以跳转
+12-20 00:59:29.479 18019 18019 I System.out: ========== [PopupCheck] 开始检查弹窗关闭状态 ==========
+12-20 00:59:29.479 18019 18019 I System.out: [PopupCheck] 全屏弹窗 需要=[] 已关闭=[]
+12-20 00:59:29.480 18019 18019 I System.out: [PopupCheck] 图片弹窗 需要=[] 已关闭=[]
+12-20 00:59:29.480 18019 18019 I System.out: [PopupCheck] HTML弹窗 需要=[Html32487] 已关闭=[Html32487]
+12-20 00:59:29.481 18019 18019 I System.out: [PopupCheck] 输入框弹窗 需要=[] 已关闭=[]
+12-20 00:59:29.481 18019 18019 I System.out: [PopupCheck] 消息弹窗 需要=[] 已关闭=[]
+12-20 00:59:29.481 18019 18019 I System.out: [PopupCheck] ✅ 所有需要的弹窗ID均已关闭
+12-20 00:59:29.481 18019 18019 I System.out: ========== [PopupCheck] 检查结束 ==========
+12-20 00:59:29.481 18019 18019 I System.out: [LaunchCheck] 所有弹窗已关闭，执行跳转
+12-20 00:59:29.519 18019 18019 I System.out: [菜鸟云验证调试器]未添加遮罩：com.example.huilang_AI.MainActivity
+12-20 00:59:29.617 18019 18019 I System.out: [菜鸟云验证调试器]前台Activity：com.example.huilang_AI.MainActivity
+12-20 00:59:30.011 18019 18019 I System.out: [菜鸟云验证调试器]触发栈监听弹窗
+12-20 00:59:30.013 18019 18019 I System.out: [菜鸟云验证调试器]ActivityKeeper window ready; running remote rules: com.example.huilang_AI.MainActivity
+12-20 00:59:30.513 18019 18019 I System.out: [菜鸟云验证调试器]已清除所有遮罩
+12-20 00:59:30.514 18019 18019 I System.out: [菜鸟云验证调试器]已清除所有遮罩

@@ -1,0 +1,9 @@
+# 文本文件统一 LF（bat/cmd 强制保留二进制写入，避免 GBK/CRLF 被改写）
+* text=auto eol=lf
+*.bat -text
+*.cmd -text
+*.exe -text
+*.dll -text
+*.png -text
+*.der -text
+*.apk -text

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# 分析/运行临时产物
+*.log.tmp
+tmp/
+logs/
+__MACOSX/
+
+# 本地工具链（不入库，见 README 安装说明）
+*.jar
+
+# 证书与私钥（样本签名用的临时 keystore 不入库）
+*.jks
+*.p12
+*.pem
+*.key
+
+# 原版 APK 未入库（>100MB GitHub 限制，且为第三方应用）
+dist/追影.apk

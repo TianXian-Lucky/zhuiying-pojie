@@ -1,0 +1,4 @@
+[00:58:51] proxy_kit on 8080 mode=card html=33800
+[00:58:58] CONNECT shell.yunzhuru.com:443 -> 502
+[00:59:05] shell.php 8p41797699545.yunzhuru.com -> 50776 B mode=card
+[00:59:18] CONNECT datacollabo-drcn.platform.dbankcloud.cn:443 tunnel err timed out

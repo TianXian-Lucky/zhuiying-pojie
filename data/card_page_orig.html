@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070a0a" />
+    <title>三角洲行动 · 卡密验证</title>
+    <style>
+      :root {
+        --bg: #070a0a;
+        --panel: rgba(12, 15, 15, 0.94);
+        --panel-deep: #090c0c;
+        --line: rgba(225, 232, 222, 0.2);
+        --line-soft: rgba(225, 232, 222, 0.1);
+        --text: #f2f0e6;
+        --muted: #969c96;
+        --muted-dark: #646b67;
+        --green: #26f59b;
+        --green-bright: #64ffc0;
+        --green-deep: #0abf77;
+        --amber: #d6a464;
+        --danger: #ff7068;
+        font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+        color: var(--text);
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        background: var(--bg);
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: auto;
+      }
+
+      button,
+      input {
+        margin: 0;
+        border: 0;
+        outline: 0;
+        font: inherit;
+      }
+
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      input {
+        -webkit-touch-callout: default;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+        -webkit-user-drag: none;
+        pointer-events: none;
+      }
+
+      .scene {
+        position: fixed;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(3, 5, 5, 0.24), rgba(3, 5, 5, 0.88)),
+          url("https://game.gtimg.cn/images/dfm/cp/a20240906main/part1.jpg")
+            center 28% / cover no-repeat;
+        filter: saturate(0.82) contrast(1.04);
+        transform: scale(1.015);
+      }
+
+      .scene::before {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 58% 32%, transparent 0 18%, rgba(3, 5, 5, 0.24) 48%),
+          linear-gradient(90deg, rgba(3, 5, 5, 0.58), transparent 32% 70%, rgba(3, 5, 5, 0.5));
+        content: "";
+      }
+
+      .scene::after {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          180deg,
+          transparent 0 3px,
+          rgba(160, 255, 210, 0.018) 3px 4px
+        );
+        content: "";
+        pointer-events: none;
+      }
+
+      .dialog-shell {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        min-height: 100vh;
+        min-height: 100dvh;
+        place-items: center;
+        padding: 28px 18px;
+      }
+
+      .panel-frame {
+        width: min(552px, 100%);
+        padding: 1px;
+        background: linear-gradient(
+          145deg,
+          rgba(212, 165, 101, 0.88),
+          rgba(219, 225, 217, 0.18) 34%,
+          rgba(38, 245, 155, 0.35) 72%,
+          rgba(219, 225, 217, 0.16)
+        );
+        clip-path: polygon(
+          20px 0,
+          calc(100% - 20px) 0,
+          100% 20px,
+          100% calc(100% - 20px),
+          calc(100% - 20px) 100%,
+          20px 100%,
+          0 calc(100% - 20px),
+          0 20px
+        );
+        filter: drop-shadow(0 30px 70px rgba(0, 0, 0, 0.62));
+      }
+
+      .tactical-panel {
+        position: relative;
+        overflow: hidden;
+        background:
+          linear-gradient(125deg, rgba(29, 33, 31, 0.96), rgba(8, 11, 11, 0.985) 48%),
+          var(--panel);
+        clip-path: inherit;
+        isolation: isolate;
+      }
+
+      .tactical-panel::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+        background-size: 32px 32px;
+        content: "";
+        mask-image: linear-gradient(to bottom, #000, transparent 48%);
+      }
+
+      .tactical-panel::after {
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        right: 0;
+        width: 44%;
+        height: 210px;
+        background: radial-gradient(circle at 100% 0, rgba(214, 164, 100, 0.14), transparent 68%);
+        content: "";
+        pointer-events: none;
+      }
+
+      .panel-header {
+        display: flex;
+        height: 74px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(4, 7, 7, 0.36);
+      }
+
+      .brand {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand img {
+        width: 145px;
+        height: auto;
+      }
+
+      .brand-meta {
+        display: flex;
+        flex-direction: column;
+        padding-left: 13px;
+        border-left: 1px solid rgba(230, 235, 228, 0.2);
+        color: var(--muted);
+        line-height: 1;
+      }
+
+      .brand-meta b {
+        color: var(--text);
+        font-family: "Arial Narrow", "Microsoft YaHei", sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+      }
+
+      .brand-meta span {
+        margin-top: 5px;
+        font: 8px/1.2 Consolas, monospace;
+        letter-spacing: 1.1px;
+      }
+
+      .secure-state {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--green);
+        font: 9px/1 Consolas, monospace;
+        letter-spacing: 1.2px;
+        white-space: nowrap;
+      }
+
+      .secure-state i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 12px var(--green);
+        animation: status-pulse 2s ease-in-out infinite;
+      }
+
+      .secure-state small {
+        margin-left: 8px;
+        color: rgba(242, 240, 230, 0.45);
+        font-size: 8px;
+      }
+
+      @keyframes status-pulse {
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .panel-body {
+        padding: 26px 30px 28px;
+      }
+
+      .eyebrow-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--amber);
+        font: 9px/1 Consolas, monospace;
+        letter-spacing: 1.8px;
+      }
+
+      .eyebrow-row::before {
+        width: 28px;
+        height: 1px;
+        margin-right: 9px;
+        background: var(--amber);
+        box-shadow: 0 0 8px rgba(214, 164, 100, 0.55);
+        content: "";
+      }
+
+      .eyebrow-row span:first-of-type {
+        margin-right: auto;
+      }
+
+      .eyebrow-row span:last-child {
+        color: var(--muted-dark);
+      }
+
+      .title-block {
+        margin-top: 15px;
+      }
+
+      .title-block h1 {
+        margin: 0;
+        color: #fffdf4;
+        font-family: "Arial Narrow", "Microsoft YaHei", sans-serif;
+        font-size: 32px;
+        font-weight: 900;
+        line-height: 1.12;
+        letter-spacing: 2px;
+        text-shadow: 0 0 28px rgba(233, 193, 130, 0.18);
+      }
+
+      .title-block h1 span {
+        color: var(--amber);
+      }
+
+      .title-block p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 20px;
+        letter-spacing: 0.3px;
+      }
+
+      .login-tabs {
+        position: relative;
+        display: flex;
+        height: 44px;
+        margin-top: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .login-tab {
+        position: relative;
+        display: flex;
+        width: 50%;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0;
+        color: var(--muted);
+        background: transparent;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        transition: color 160ms ease;
+      }
+
+      .login-tab::after {
+        position: absolute;
+        right: 0;
+        bottom: -1px;
+        left: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--green), transparent);
+        content: "";
+        opacity: 0;
+        transform: scaleX(0.2);
+        transition:
+          opacity 160ms ease,
+          transform 160ms ease;
+      }
+
+      .login-tab small {
+        color: var(--muted-dark);
+        font: 8px/1 Consolas, monospace;
+        letter-spacing: 1px;
+      }
+
+      .login-tab.is-active {
+        color: var(--text);
+      }
+
+      .login-tab.is-active small {
+        color: var(--green);
+      }
+
+      .login-tab.is-active::after {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+
+      .panel-content {
+        position: relative;
+        min-height: 232px;
+        padding-top: 22px;
+      }
+
+      .panel-content[hidden] {
+        display: none;
+      }
+
+      .field-caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 9px;
+        color: #c4c7c1;
+        font-size: 11px;
+      }
+
+      .field-caption span:last-child {
+        color: var(--muted-dark);
+        font: 8px/1 Consolas, monospace;
+        letter-spacing: 1px;
+      }
+
+      .key-field {
+        position: relative;
+        display: flex;
+        height: 52px;
+        align-items: center;
+        border: 1px solid rgba(220, 227, 218, 0.24);
+        background:
+          linear-gradient(90deg, rgba(38, 245, 155, 0.035), transparent 32%),
+          rgba(0, 0, 0, 0.28);
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .key-field::before,
+      .key-field::after {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        border-color: var(--green);
+        border-style: solid;
+        content: "";
+        opacity: 0.7;
+      }
+
+      .key-field::before {
+        top: -1px;
+        left: -1px;
+        border-width: 1px 0 0 1px;
+      }
+
+      .key-field::after {
+        right: -1px;
+        bottom: -1px;
+        border-width: 0 1px 1px 0;
+      }
+
+      .key-field:focus-within {
+        border-color: rgba(38, 245, 155, 0.72);
+        box-shadow:
+          0 0 0 1px rgba(38, 245, 155, 0.16),
+          inset 0 0 24px rgba(38, 245, 155, 0.06);
+      }
+
+      .key-field.has-error {
+        border-color: rgba(255, 112, 104, 0.8);
+        box-shadow: 0 0 0 1px rgba(255, 112, 104, 0.14);
+      }
+
+      .key-prefix {
+        display: grid;
+        width: 56px;
+        height: 28px;
+        place-items: center;
+        border-right: 1px solid var(--line);
+        color: var(--green);
+        font: 8px/1 Consolas, monospace;
+        letter-spacing: 1.2px;
+      }
+
+      .key-field input {
+        min-width: 0;
+        flex: 1;
+        height: 100%;
+        padding: 0 13px;
+        color: var(--text);
+        background: transparent;
+        font: 13px/1 Consolas, "Microsoft YaHei", sans-serif;
+        letter-spacing: 1.4px;
+        caret-color: var(--green);
+      }
+
+      .key-field input::placeholder {
+        color: #69706c;
+        letter-spacing: 0.5px;
+      }
+
+      .key-count {
+        min-width: 45px;
+        padding-right: 13px;
+        color: var(--muted-dark);
+        font: 9px/1 Consolas, monospace;
+        text-align: right;
+      }
+
+      .key-count b {
+        color: var(--green);
+        font-weight: 400;
+      }
+
+      .option-row {
+        display: flex;
+        min-height: 22px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        gap: 12px;
+      }
+
+      .auto-verify {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #a8ada7;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .auto-verify input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .auto-box {
+        position: relative;
+        width: 13px;
+        height: 13px;
+        border: 1px solid #535a55;
+        background: rgba(255, 255, 255, 0.02);
+        transition:
+          border-color 120ms ease,
+          background-color 120ms ease;
+      }
+
+      .auto-verify input:checked + .auto-box {
+        border-color: var(--green);
+        background: var(--green);
+        box-shadow: 0 0 8px rgba(38, 245, 155, 0.35);
+      }
+
+      .auto-verify input:checked + .auto-box::after {
+        position: absolute;
+        top: 1px;
+        left: 4px;
+        width: 3px;
+        height: 7px;
+        border: solid #04120c;
+        border-width: 0 1.5px 1.5px 0;
+        content: "";
+        transform: rotate(45deg);
+      }
+
+      .field-message {
+        min-height: 16px;
+        flex: 1;
+        color: var(--danger);
+        font-size: 10px;
+        line-height: 16px;
+        text-align: right;
+      }
+
+      .verify-button {
+        position: relative;
+        display: flex;
+        width: 100%;
+        height: 50px;
+        align-items: center;
+        justify-content: center;
+        margin-top: 20px;
+        overflow: hidden;
+        color: #02120b;
+        background: var(--green);
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        transition:
+          background-color 120ms ease,
+          transform 120ms ease,
+          opacity 120ms ease;
+      }
+
+      .verify-button::before {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -45%;
+        width: 35%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+        content: "";
+        transform: skewX(-22deg);
+        animation: button-scan 3.4s ease-in-out infinite;
+      }
+
+      .verify-button:hover:not(:disabled) {
+        background: var(--green-bright);
+      }
+
+      .verify-button:active:not(:disabled) {
+        background: var(--green-deep);
+        transform: translateY(1px);
+      }
+
+      .verify-button:disabled {
+        color: rgba(236, 240, 234, 0.35);
+        background: #262d29;
+        cursor: default;
+      }
+
+      .verify-button:disabled::before {
+        display: none;
+      }
+
+      .verify-button svg {
+        width: 17px;
+        height: 17px;
+        margin-left: 10px;
+      }
+
+      @keyframes button-scan {
+        0%,
+        52% {
+          left: -45%;
+        }
+        76%,
+        100% {
+          left: 120%;
+        }
+      }
+
+      .loading-ring {
+        width: 15px;
+        height: 15px;
+        margin-right: 9px;
+        border: 2px solid rgba(2, 18, 11, 0.28);
+        border-top-color: #02120b;
+        border-radius: 50%;
+        animation: spin 650ms linear infinite;
+      }
+
+      .loading-ring[hidden] {
+        display: none;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .notice-intro {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .notice-number {
+        color: var(--green);
+        font: 10px/18px Consolas, monospace;
+        letter-spacing: 1px;
+      }
+
+      .notice-copy time {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--amber);
+        font: 9px/1 Consolas, monospace;
+        letter-spacing: 1px;
+      }
+
+      .notice-copy h2 {
+        margin: 0;
+        color: var(--text);
+        font-size: 15px;
+        line-height: 22px;
+      }
+
+      .notice-copy p {
+        margin: 12px 0 0;
+        color: #a2a8a2;
+        font-size: 12px;
+        line-height: 21px;
+        white-space: pre-line;
+      }
+
+      .notice-stamp {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 15px;
+        color: var(--muted-dark);
+        font: 8px/1 Consolas, monospace;
+        letter-spacing: 1px;
+      }
+
+      .notice-stamp::before {
+        width: 20px;
+        height: 1px;
+        background: var(--green);
+        content: "";
+      }
+
+      .panel-footer {
+        display: flex;
+        min-height: 58px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        border-top: 1px solid var(--line);
+        background: rgba(0, 0, 0, 0.18);
+      }
+
+      .system-note {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted-dark);
+        font: 8px/1 Consolas, monospace;
+        letter-spacing: 0.9px;
+      }
+
+      .system-note i {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--amber);
+      }
+
+      .purchase-link {
+        position: relative;
+        padding: 7px 0 7px 13px;
+        background: transparent;
+        color: var(--text);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-decoration: none;
+      }
+
+      .purchase-link::before {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 3px;
+        height: 14px;
+        background: var(--green);
+        content: "";
+        transform: translateY(-50%) skewY(-20deg);
+      }
+
+      .purchase-link:hover {
+        color: var(--green);
+      }
+
+      .corner-code {
+        position: absolute;
+        right: 28px;
+        bottom: 5px;
+        color: rgba(205, 213, 204, 0.19);
+        font: 7px/1 Consolas, monospace;
+        letter-spacing: 2px;
+      }
+
+      .toast {
+        position: fixed;
+        z-index: 20;
+        bottom: max(64px, calc(env(safe-area-inset-bottom) + 24px));
+        left: 50%;
+        max-width: calc(100vw - 32px);
+        padding: 10px 15px;
+        border: 1px solid rgba(38, 245, 155, 0.32);
+        color: #eaf8f1;
+        background: rgba(7, 11, 10, 0.94);
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.38);
+        font-size: 12px;
+        line-height: 18px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 8px);
+        transition:
+          opacity 180ms ease,
+          transform 180ms ease;
+      }
+
+      .toast.is-visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      @media (max-width: 600px) {
+        .scene {
+          background:
+            linear-gradient(180deg, rgba(3, 5, 5, 0.2), rgba(3, 5, 5, 0.9)),
+            url("https://game.gtimg.cn/images/dfm/cp/a20240906main/small/part1.jpg")
+              center top / cover no-repeat;
+        }
+
+        .dialog-shell {
+          align-items: center;
+          justify-items: center;
+          padding: max(20px, env(safe-area-inset-top)) 12px
+            max(20px, env(safe-area-inset-bottom));
+        }
+
+        .panel-header {
+          height: 64px;
+          padding: 0 18px;
+        }
+
+        .brand {
+          gap: 10px;
+        }
+
+        .brand img {
+          width: 126px;
+        }
+
+        .brand-meta {
+          display: none;
+        }
+
+        .secure-state {
+          font-size: 8px;
+          letter-spacing: 0.8px;
+        }
+
+        .secure-state small {
+          display: none;
+        }
+
+        .panel-body {
+          padding: 22px 18px 24px;
+        }
+
+        .title-block h1 {
+          font-size: 28px;
+        }
+
+        .login-tabs {
+          margin-top: 17px;
+        }
+
+        .panel-content {
+          min-height: 238px;
+          padding-top: 19px;
+        }
+
+        .panel-footer {
+          min-height: 56px;
+          padding: 0 18px;
+        }
+
+        .system-note {
+          max-width: 190px;
+          line-height: 1.4;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .panel-header,
+        .panel-body,
+        .panel-footer {
+          padding-right: 15px;
+          padding-left: 15px;
+        }
+
+        .brand img {
+          width: 115px;
+        }
+
+        .secure-state {
+          font-size: 0;
+        }
+
+        .secure-state small {
+          display: none;
+        }
+
+        .system-note {
+          max-width: 150px;
+        }
+      }
+
+      @media (max-height: 620px) {
+        .dialog-shell {
+          align-items: start;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene" aria-hidden="true"></div>
+
+    <main class="dialog-shell">
+      <div class="panel-frame">
+        <section class="tactical-panel" aria-labelledby="dialogTitle">
+          <header class="panel-header">
+            <div class="brand">
+              <img
+                src="https://game.gtimg.cn/images/dfm/cp/a20240906main/logo.png"
+                alt="三角洲行动"
+                referrerpolicy="no-referrer"
+              />
+              <div class="brand-meta">
+                <b>TACTICAL LICENSE</b>
+                <span>G.T.I. / AUTH SYSTEM</span>
+              </div>
+            </div>
+            <div class="secure-state">
+              <i></i>
+              SECURE LINK
+              <small>CH-07</small>
+            </div>
+          </header>
+
+          <div class="panel-body">
+            <div class="eyebrow-row">
+              <span>ACCESS TERMINAL</span>
+              <span>NO. 0912-DF</span>
+            </div>
+
+            <div class="title-block">
+              <h1 id="dialogTitle">卡密<span>验证</span></h1>
+              <p>输入有效授权卡密，接入三角洲行动战术终端。</p>
+            </div>
+
+            <div class="login-tabs" role="tablist" aria-label="功能选择">
+              <button
+                class="login-tab is-active"
+                id="verifyTab"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="verifyPanel"
+                data-tab="verify"
+              >
+                卡密验证
+                <small>ACCESS</small>
+              </button>
+              <button
+                class="login-tab"
+                id="noticeTab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="noticePanel"
+                data-tab="notice"
+              >
+                通知公告
+                <small>INTEL</small>
+              </button>
+            </div>
+
+            <form
+              class="panel-content"
+              id="verifyPanel"
+              role="tabpanel"
+              aria-labelledby="verifyTab"
+              novalidate
+            >
+              <div class="field-caption">
+                <span>授权卡密</span>
+                <span>ACCESS KEY / 1—32</span>
+              </div>
+
+              <div class="key-field" id="keyField">
+                <span class="key-prefix">KEY</span>
+                <input
+                  id="cardKey"
+                  name="cardKey"
+                  type="text"
+                  maxlength="32"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="请输入卡密"
+                />
+                <span class="key-count"><b id="keyCount">00</b>/32</span>
+              </div>
+
+              <div class="option-row">
+                <label class="auto-verify">
+                  <input id="autoVerify" type="checkbox" />
+                  <span class="auto-box" aria-hidden="true"></span>
+                  <span>自动验证</span>
+                </label>
+                <span class="field-message" id="fieldMessage" aria-live="polite"></span>
+              </div>
+
+              <button class="verify-button" id="verifyButton" type="submit" disabled>
+                <span class="loading-ring" id="loadingRing" aria-hidden="true" hidden></span>
+                <span id="verifyButtonText">验证卡密</span>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 10h13m-5-5 5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="square"
+                  />
+                </svg>
+              </button>
+            </form>
+
+            <section
+              class="panel-content"
+              id="noticePanel"
+              role="tabpanel"
+              aria-labelledby="noticeTab"
+              hidden
+            >
+              <article class="notice-intro">
+                <span class="notice-number">01</span>
+                <div class="notice-copy">
+                  <time id="noticeDate"></time>
+                  <h2 id="noticeTitle"></h2>
+                  <p id="noticeBody"></p>
+                </div>
+              </article>
+              <div class="notice-stamp">G.T.I. INTELLIGENCE ARCHIVE</div>
+            </section>
+          </div>
+
+          <footer class="panel-footer">
+            <span class="system-note"><i></i> AUTH CHANNEL / G.T.I.</span>
+            <button
+              class="purchase-link"
+              id="purchaseButton"
+              type="button"
+            >
+              
+            </button>
+          </footer>
+          <span class="corner-code">DF-CARD // 2026</span>
+        </section>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      // UI 参数区域：这里填写你的卡密购买链接和公告内容
+      const PAGE_CONFIG = {
+        purchaseUrl: "https://example.com",
+        announcement: {
+          date: "2026.11.04 / 09:12",
+          title: "战术终端接入说明",
+          content:
+            "请输入有效授权卡密。验证过程中请保持应用处于前台，验证成功后将自动完成授权。",
+        },
+      };
+
+      (() => {
+        const tabs = [...document.querySelectorAll("[data-tab]")];
+        const panels = {
+          verify: document.getElementById("verifyPanel"),
+          notice: document.getElementById("noticePanel"),
+        };
+        const cardKey = document.getElementById("cardKey");
+        const keyField = document.getElementById("keyField");
+        const keyCount = document.getElementById("keyCount");
+        const fieldMessage = document.getElementById("fieldMessage");
+        const verifyButton = document.getElementById("verifyButton");
+        const verifyButtonText = document.getElementById("verifyButtonText");
+        const loadingRing = document.getElementById("loadingRing");
+        const autoVerify = document.getElementById("autoVerify");
+        const purchaseButton = document.getElementById("purchaseButton");
+        const toast = document.getElementById("toast");
+        let toastTimer;
+        let isVerifying = false;
+        let pendingCard = "";
+
+        document.getElementById("noticeDate").textContent = PAGE_CONFIG.announcement.date;
+        document.getElementById("noticeTitle").textContent = PAGE_CONFIG.announcement.title;
+        document.getElementById("noticeBody").textContent = PAGE_CONFIG.announcement.content;
+
+        function setTab(name) {
+          tabs.forEach((tab) => {
+            const selected = tab.dataset.tab === name;
+            tab.classList.toggle("is-active", selected);
+            tab.setAttribute("aria-selected", String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+          });
+          Object.entries(panels).forEach(([key, panel]) => {
+            panel.hidden = key !== name;
+          });
+        }
+
+        function showToast(message, duration = 2200) {
+          window.clearTimeout(toastTimer);
+          toast.textContent = message;
+          toast.classList.add("is-visible");
+          toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), duration);
+        }
+
+        function androidApi(name) {
+          const api = window.Android;
+          return api && typeof api[name] === "function" ? api[name].bind(api) : null;
+        }
+
+        function callAndroid(name, ...args) {
+          const method = androidApi(name);
+          if (!method) return undefined;
+          try {
+            return method(...args);
+          } catch (error) {
+            const log = androidApi("log");
+            if (log) {
+              try {
+                log(`${name} 调用失败：${String(error)}`);
+              } catch {
+                // Logging must not interrupt the verification flow.
+              }
+            }
+            return undefined;
+          }
+        }
+
+        function updateInput() {
+          const length = cardKey.value.trim().length;
+          keyCount.textContent = String(length).padStart(2, "0");
+          keyField.classList.remove("has-error");
+          fieldMessage.textContent = "";
+          verifyButton.disabled = isVerifying || length < 1 || length > 32;
+        }
+
+        function setVerifying(loading) {
+          isVerifying = loading;
+          loadingRing.hidden = !loading;
+          verifyButtonText.textContent = loading ? "验证中" : "验证卡密";
+          verifyButton.disabled =
+            loading || cardKey.value.trim().length < 1 || cardKey.value.trim().length > 32;
+        }
+
+        function startVerification() {
+          if (isVerifying) return;
+
+          const card = cardKey.value.trim();
+          if (card.length < 1 || card.length > 32) {
+            keyField.classList.add("has-error");
+            fieldMessage.textContent = "请输入 1—32 位卡密";
+            return;
+          }
+
+          const verify = androidApi("verifyCardKey2");
+          if (!verify) {
+            showToast("请在安卓应用内打开此页面");
+            return;
+          }
+
+          pendingCard = card;
+          setVerifying(true);
+          try {
+            verify(
+              "{#id#}",
+              "https://abc.yunzhuru.com/kami/",
+              card,
+              "onCardVerified",
+            );
+          } catch (error) {
+            setVerifying(false);
+            callAndroid("log", `卡密验证调用失败：${String(error)}`);
+            showToast("卡密验证失败");
+          }
+        }
+
+        cardKey.addEventListener("input", updateInput);
+        autoVerify.addEventListener("change", () => {
+          callAndroid("writeSP", "kamiAutoVerify", autoVerify.checked ? "1" : "0");
+        });
+
+        document.getElementById("verifyPanel").addEventListener("submit", (event) => {
+          event.preventDefault();
+          startVerification();
+        });
+
+        purchaseButton.addEventListener("click", () => {
+          if (!androidApi("openUrl")) {
+            showToast("请在安卓应用内打开此页面");
+            return;
+          }
+          if (!PAGE_CONFIG.purchaseUrl.trim()) {
+            showToast("请先在参数区域配置购买链接");
+            return;
+          }
+          callAndroid("openUrl", PAGE_CONFIG.purchaseUrl);
+        });
+
+        window.onCardVerified = function (success, statusCode, body, headers) {
+          const passed = Boolean(success) && body === "ok";
+          callAndroid("log", `卡密验证结果：success=${passed}, statusCode=${statusCode}`);
+          setVerifying(false);
+
+          if (passed) {
+            callAndroid("writeSP", "kami", pendingCard);
+            callAndroid("writeSP", "kamiAutoVerify", autoVerify.checked ? "1" : "0");
+            const remainingMatch =
+              typeof headers === "string"
+                ? headers.match(/卡密剩余(?:不足)?(\d+)天/)
+                : null;
+            showToast(
+              remainingMatch
+                ? `卡密验证成功，${remainingMatch[0]}`
+                : "卡密验证成功",
+            );
+            window.setTimeout(() => callAndroid("close", "{#id#}"), 800);
+            return;
+          }
+
+          const message =
+            typeof body === "string" && body.trim() ? body.trim() : "卡密验证失败";
+          keyField.classList.add("has-error");
+          fieldMessage.textContent = message;
+          showToast(message, 3000);
+        };
+
+        function restoreSavedState() {
+          if (!androidApi("readSP")) return;
+          const savedCard = callAndroid("readSP", "kami") || "";
+          const savedAutoVerify = callAndroid("readSP", "kamiAutoVerify");
+          cardKey.value = savedCard.slice(0, 32);
+          autoVerify.checked = savedAutoVerify === "1";
+          updateInput();
+          if (autoVerify.checked && cardKey.value.trim()) {
+            window.setTimeout(startVerification, 150);
+          }
+        }
+
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => setTab(tab.dataset.tab));
+          tab.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            const next = tab.dataset.tab === "verify" ? "notice" : "verify";
+            setTab(next);
+            document.querySelector(`[data-tab="${next}"]`).focus();
+          });
+        });
+
+        setTab("verify");
+        updateInput();
+        restoreSavedState();
+        document.addEventListener("contextmenu", (event) => event.preventDefault(), true);
+        document.addEventListener("dragstart", (event) => event.preventDefault(), true);
+      })();
+    </script>
+  </body>
+</html>
