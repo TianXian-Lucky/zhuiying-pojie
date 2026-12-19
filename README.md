@@ -1,16 +1,17 @@
 # 追影 卡密验证绕过（本地代理 + 缓存注入）
 
+纯apk 不依赖电脑的版本没有开发出来 未来估计也不会再去优化这个项目了
+
 在**不改动 APK、不 root、不重签**的前提下，让「追影」(`com.example.lieying`) 的卡密页
 接受**任意 1–32 位字符串**并进入主界面。
 
 > 用法：一台 Windows 电脑 + USB 数据线，双击 `dist\双击这里启动.bat`。
 > 原理与完整分析见 `docs\REPORT.md`；协议字段见 `docs\PROTOCOL.md`。
 
-## 结论（一句话）
+## 结论
 
 卡密的真正判定在**服务端**（`https://abc.yunzhuru.com/kami/`，返回 `ok` 才算过），
-但**卡密页 HTML 本身由服务端下发**（`shell.php` 响应里的 `htmlpopups[0].html`）——
-所以不需要破 APK：用本地代理把下发的 HTML 换成"验证即成功"的版本，
+但**卡密页 HTML 本身由服务端下发**（`shell.php` 响应里的 `htmlpopups[0].html`）
 再用 `adb restore` 把 `last_url_index=4`（http 地址池）注入应用私有 SP，让首次请求走明文 HTTP 打到本地代理。
 
 - 原 APK 全程零改动：`SHA-256 BF9DD4C9D11A79D83A5B9F64A517C7F283E0DA3CF8BD431545251CD82C6010D1`
@@ -73,23 +74,12 @@
 - 适配版本：versionCode 60 / shell_version 166。服务端改协议或加签名校验后可能失效。
 - 进入主界面后，app 自身业务功能（实时录屏推理）需要 Shizuku 授权，这是 app 的设计，与本绕过无关。
 
-## 复现（从零重建）
+## 免责声明
 
-```powershell
-# 需要: Python 3 + pycryptodome；.NET Framework 4.x csc.exe
-pip install pycryptodome
-.\make.bat          # 从 data\ 输入重新生成 fake_card.html / blob_*.txt / inject.ab
-.\build.cmd         # 从 src\ProxyKit.cs + data\blob_*.txt 重新编译 dist\追影绕过助手.exe
-```
-
-`make.bat` 会覆盖 `data\fake_card.html`、`data\blob_card.txt`、`data\blob_nopopup.txt`、`data\inject.ab`；
-其中两个 blob 与 `inject.ab` 使用固定 IV / 随机 IV，生成字节可能不同但解密后内容一致。
-**若要重编译 `dist\追影绕过助手.exe`**，请先备份当前 `data\blob_*.txt` 再跑 `make.bat`（否则 exe 内嵌的会是新 blob）。
-
-## 关于 `dist\追影.apk`（未入库）
-
-原版 `追影.apk` 110.9 MB，超过 GitHub 单文件 100 MB 限制，且为第三方应用，因此**不纳入 git**：
-
-- 本地文件夹里仍有它（`dist\追影.apk`，SHA-256 `BF9DD4C9D11A79D83A5B9F64A517C7F283E0DA3CF8BD431545251CD82C6010D1`）；
-- 需要时从应用来源重新获取同版本的 `追影.apk` 放到 `dist\` 即可（工具会校验包名 `com.example.lieying`）。
-- 若确实要入库，请用 Git LFS（`git lfs track "*.apk"`）或 GitHub Release 附件。
+- 本项目所有代码、文档、脚本、配置与分析结论，**仅用于安全研究、逆向工程学习与授权测试**，不得用于任何违反法律法规、侵犯他人合法权益或破坏他人系统与服务的用途。
+- 本项目仅演示客户端与服务端验证机制的设计缺陷，**不对目标应用、服务端或任何第三方资产的完整性、可用性与合法性作出任何保证**。
+- 使用者应自行确保对所测试的设备、应用与网络环境拥有合法授权，并自行承担使用本项目产生的一切后果与法律责任，作者不对任何直接或间接损失负责。
+- 本项目与所涉及的应用、商标、服务及其权利所有人**无任何关联**，相关名称与标识仅用于标识研究对象。
+- 若本项目或其中内容侵犯了您的合法权益，请通过仓库 Issue 或邮箱联系作者，核实后会立即处理（包括删除、下架或修改相关内容）。
+- 本项目按“现状”提供，**不对适销性、特定用途适用性及不侵权作出任何明示或默示保证**；使用风险由使用者自行承担。
+- 任何基于本项目进行的二次修改、分发与使用行为均与本项目作者无关，作者不承担由此产生的任何责任。
