@@ -7,3 +7,4 @@
 *.png -text
 *.der -text
 *.apk -text
+dist/追影.apk filter=lfs diff=lfs merge=lfs -text

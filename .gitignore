@@ -17,5 +17,4 @@ __MACOSX/
 *.pem
 *.key
 
-# 原版 APK 未入库（>100MB GitHub 限制，且为第三方应用）
-dist/追影.apk
+
